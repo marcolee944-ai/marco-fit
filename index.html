@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Marco Fit" />
+  <title>Marco Fit — 個人健身成果與 HOWBODY 分析</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body>
+  <!-- Apple-Style AES-256-GCM Password Lock Overlay -->
+  <div id="authLockOverlay" class="auth-lock-overlay">
+    <div class="auth-lock-card" id="authLockCard">
+      <div class="auth-lock-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h1 class="auth-lock-title">Marco Fit</h1>
+      <p class="auth-lock-sub">個人體測數據已以 AES-256-GCM 加密保護<br/>請輸入密碼解鎖進入</p>
+      <form id="authLockForm" class="auth-lock-form">
+        <input type="password" id="authPassInput" class="dark-input auth-pass-input" placeholder="輸入解鎖密碼" autocomplete="current-password" required />
+        <label class="auth-remember-row">
+          <input type="checkbox" id="authRememberChk" checked />
+          <span>在此手機保持解鎖狀態</span>
+        </label>
+        <p id="authErrorMsg" class="auth-error" hidden></p>
+        <button type="submit" id="btnAuthUnlock" class="btn btn-primary full-width">解鎖進入</button>
+      </form>
+      <p class="auth-sec-foot">PBKDF2-SHA256 (310,000 iter) · 僅於本機瀏覽器解密</p>
+    </div>
+  </div>
+
+  <div class="app-frame" id="appFrame" hidden>
+    <!-- Minimal Native App Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="app-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <h1 class="app-name">Marco Fit</h1>
+          <span class="branch-chip">24/7 沙田第三分店</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button type="button" id="btnResumeBanner" class="resume-pill" hidden>
+          <span class="pulse-dot"></span>
+          <span id="resumeTimerText">訓練中 00:00</span>
+        </button>
+        <button type="button" id="btnToggleTheme" class="theme-toggle-btn" aria-label="切換白光或黑夜模式" title="切換白光 Navy Blue / 黑夜模式">
+          <span id="themeToggleLabel">黑夜</span>
+        </button>
+        <button type="button" id="btnOpenSettings" class="icon-circle-btn" aria-label="設定與資料管理">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================== -->
+    <!-- SCREEN 1: HOME (WEEKLY STRIP + ANATOMY HEATMAP)     -->
+    <!-- =================================================== -->
+    <main id="tab-home" class="screen active">
+      <!-- Compact 7-Day Attendance Strip & Goal Progress -->
+      <section class="home-top-grid">
+        <div class="card compact-card">
+          <div class="card-row-head">
+            <span class="eyebrow">本週 Gym 出勤</span>
+            <span class="pill-badge teal" id="weekCountBadge">0 / 4 次</span>
+          </div>
+          <div class="week-strip" id="weekStrip"></div>
+        </div>
+
+        <div class="card compact-card">
+          <div class="card-row-head">
+            <span class="eyebrow">減脂保肌進度</span>
+            <span class="pill-badge purple" id="homeSmmPill">骨骼肌 -- kg</span>
+          </div>
+          <div class="goal-num-row">
+            <div>
+              <span class="big-num" id="homeWeightVal">--</span>
+              <span class="unit">kg</span>
+            </div>
+            <span class="goal-target-txt" id="homeGoalText">載入中...</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="homeGoalBar" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HERO: Authentic Anatomical Front & Back Muscle Heatmap -->
+      <section class="card hero-heatmap-card">
+        <div class="card-head-split">
+          <div>
+            <h2 class="section-title">肌群訓練熱圖</h2>
+            <p class="section-sub">點擊任何肌群查看富豪花園對應器材</p>
+          </div>
+          <div class="control-cluster">
+            <div class="seg-control" role="tablist" aria-label="熱圖指標">
+              <button type="button" class="seg-btn active" data-heat-metric="sets">組數</button>
+              <button type="button" class="seg-btn" data-heat-metric="volume">訓練量</button>
+            </div>
+            <div class="seg-control" role="tablist" aria-label="統計天數">
+              <button type="button" class="seg-btn" data-heat-days="7">7日</button>
+              <button type="button" class="seg-btn active" data-heat-days="14">14日</button>
+              <button type="button" class="seg-btn" data-heat-days="30">30日</button>
+              <button type="button" class="seg-btn" data-heat-days="all">全部</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Anterior / Posterior Anatomical Canvas -->
+        <div class="anatomy-stage">
+          <div class="anatomy-col">
+            <span class="anatomy-label">正面 ANTERIOR</span>
+            <svg id="svgAnterior" class="anatomy-svg" role="img" aria-label="人體正面解剖肌肉熱圖"></svg>
+          </div>
+          <div class="anatomy-col">
+            <span class="anatomy-label">背面 POSTERIOR</span>
+            <svg id="svgPosterior" class="anatomy-svg" role="img" aria-label="人體背面解剖肌肉熱圖"></svg>
+          </div>
+        </div>
+
+        <!-- Clean Intensity Scale Bar -->
+        <div class="heat-scale-bar">
+          <span class="scale-item"><i class="sw sw-0"></i>已忽視</span>
+          <span class="scale-item"><i class="sw sw-1"></i>偏少</span>
+          <span class="scale-item"><i class="sw sw-2"></i>達標</span>
+          <span class="scale-item"><i class="sw sw-3"></i>高強度常練</span>
+        </div>
+
+        <!-- Frequent vs Neglected Actionable Lists -->
+        <div class="balance-grid">
+          <div class="balance-col">
+            <span class="balance-heading teal-txt">常做肌群</span>
+            <div id="homeFrequentList" class="chip-wrap"></div>
+          </div>
+          <div class="balance-col">
+            <span class="balance-heading coral-txt">已忽視 / 待補強</span>
+            <div id="homeNeglectedList" class="chip-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty-state quick demo CTA (hidden once user has workouts) -->
+      <div id="homeOnboardingCard" class="card onboarding-card">
+        <div>
+          <strong>第一次使用？</strong>
+          <p>一鍵載入 4 節富豪花園示範訓練，即刻體驗熱圖、日曆與 E1RM 進步曲線。</p>
+        </div>
+        <button type="button" id="btnQuickDemo" class="btn btn-primary btn-sm">載入示範訓練</button>
+      </div>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- SCREEN 2: WORKOUT (GYMIE VISUAL LIBRARY + ROUTINES) -->
+    <!-- =================================================== -->
+    <main id="tab-workout" class="screen" hidden>
+      <!-- Quick Start Row: Empty Workout + 3 Shatin 3 Presets -->
+      <section class="card compact-card">
+        <div class="workout-quick-top">
+          <button type="button" id="btnStartEmpty" class="btn btn-primary btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>開始空白訓練</span>
+          </button>
+          <div id="routineCardsGrid" class="routine-pills-row"></div>
+        </div>
+      </section>
+
+      <!-- Embedded Gymie-Style Visual Exercise Explorer (2-Col Photo Grid + Equipment Filter) -->
+      <section class="card explorer-inline-card">
+        <div class="explorer-top-bar">
+          <input type="search" id="inlineSearchInput" class="dark-input" placeholder="搜尋動作或器械（例：臥推、啞鈴、哈克、NEWTECH）" />
+          <div class="seg-control" role="tablist" aria-label="動作來源">
+            <button type="button" class="seg-btn active" data-inline-src="all">全部動作</button>
+            <button type="button" class="seg-btn" data-inline-src="shatin3">24/7 富豪花園</button>
+            <button type="button" class="seg-btn" data-inline-src="freedb">開源庫</button>
+          </div>
+        </div>
+
+        <div class="gymie-browser-grid">
+          <!-- Left Vertical Body-Part Rail -->
+          <div class="gymie-sidebar" id="inlineCatSidebar">
+            <button type="button" class="cat-tab active" data-cat="all">全部</button>
+            <button type="button" class="cat-tab" data-cat="chest">胸部</button>
+            <button type="button" class="cat-tab" data-cat="back">背部</button>
+            <button type="button" class="cat-tab" data-cat="legs">臀腿</button>
+            <button type="button" class="cat-tab" data-cat="shoulders">肩部</button>
+            <button type="button" class="cat-tab" data-cat="arms">手臂</button>
+            <button type="button" class="cat-tab" data-cat="core">核心</button>
+            <button type="button" class="cat-tab" data-cat="cardio">有氧</button>
+          </div>
+
+          <!-- Right: Equipment Filter Pills + 2-Col Visual Photo Grid -->
+          <div class="gymie-main-pane">
+            <div class="equip-filter-row" id="inlineEquipPills">
+              <button type="button" class="eq-pill active" data-eq="all">全部</button>
+              <button type="button" class="eq-pill" data-eq="machine">機械</button>
+              <button type="button" class="eq-pill" data-eq="dumbbell">啞鈴</button>
+              <button type="button" class="eq-pill" data-eq="barbell">槓鈴</button>
+              <button type="button" class="eq-pill" data-eq="cable">Cable</button>
+              <button type="button" class="eq-pill" data-eq="bodyweight">徒手</button>
+              <button type="button" class="eq-pill" data-eq="other">其他</button>
+            </div>
+            <div id="inlineLibraryGrid" class="visual-ex-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- SCREEN 3: HISTORY & CALENDAR (LYFTA FEED)           -->
+    <!-- =================================================== -->
+    <main id="tab-history" class="screen" hidden>
+      <section class="card">
+        <div class="card-head-split">
+          <div>
+            <h2 class="section-title">Gym 出勤月曆</h2>
+            <p class="section-sub" id="calMonthStats">本月 0 次訓練</p>
+          </div>
+          <div class="cal-controls">
+            <button type="button" id="btnCalPrev" class="icon-sm-btn" aria-label="上個月">‹</button>
+            <strong id="calMonthTitle" class="cal-title">2026 年 12 月</strong>
+            <button type="button" id="btnCalNext" class="icon-sm-btn" aria-label="下個月">›</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div id="calendarGrid" class="cal-grid"></div>
+
+        <!-- Selected Day Quick Remark & Action -->
+        <div class="selected-day-bar">
+          <div class="selected-day-top">
+            <strong id="selectedDateLabel">2026-12-16</strong>
+            <button type="button" id="btnLogSelectedDate" class="btn btn-outline btn-xs">+ 在此日補錄訓練</button>
+          </div>
+          <div class="remark-input-row">
+            <input type="text" id="dayRemarkInput" class="dark-input" placeholder="寫低當日 Remark（狀態、飲食、酸痛感...）" />
+            <button type="button" id="btnSaveRemark" class="btn btn-primary btn-xs">儲存</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-head-row">
+          <h2 class="section-title">訓練日誌 Feed</h2>
+          <span class="section-sub" id="feedCountText">共 0 節訓練</span>
+        </div>
+        <div id="workoutFeedList" class="feed-list"></div>
+      </section>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- SCREEN 4: HOWBODY & PROGRESS ANALYTICS              -->
+    <!-- =================================================== -->
+    <main id="tab-body" class="screen" hidden>
+      <!-- HOWBODY Dark Scorecard Hero -->
+      <section class="card howbody-hero">
+        <div class="howbody-hero-top">
+          <div class="score-ring-wrap">
+            <span class="score-num" id="hbScoreVal">79</span>
+            <span class="score-lbl">HOWBODY 綜合分</span>
+          </div>
+          <div class="hb-meta-col">
+            <div class="hb-date-row">
+              <strong id="hbDateLabel">--</strong>
+              <span class="pill-badge teal" id="hbVisceralPill">未記錄</span>
+            </div>
+            <p class="section-sub" id="hbSubSummary">體測數據解鎖後自動顯示</p>
+            <button type="button" id="btnOpenBodyForm" class="btn btn-primary btn-xs" style="margin-top:8px">+ 新增體測紀錄</button>
+          </div>
+        </div>
+
+        <div class="hb-metrics-4">
+          <div class="hb-stat"><span>體重</span><strong id="hbWeight">--</strong><small>kg</small></div>
+          <div class="hb-stat"><span>骨骼肌</span><strong id="hbSmm" class="teal-txt">--</strong><small>kg</small></div>
+          <div class="hb-stat"><span>體脂率</span><strong id="hbPbf" class="coral-txt">--</strong><small>%</small></div>
+          <div class="hb-stat"><span>M:F 比例</span><strong id="hbMF" class="purple-txt">--</strong><small>肌/脂</small></div>
+        </div>
+
+        <!-- InBody-Analytics Extended Metrics (FFMI, LBM, Water/Protein/Minerals, Metabolic Age) -->
+        <div class="hb-extended-strip" id="hbExtendedStrip">
+          <div class="hb-ext-item">
+            <span class="hb-ext-lbl">瘦體重指數 FFMI</span>
+            <strong id="hbFFMI" class="teal-txt">--</strong>
+            <small id="hbFFMITag">--</small>
+          </div>
+          <div class="hb-ext-item">
+            <span class="hb-ext-lbl">去脂體重 LBM</span>
+            <strong id="hbLBM">--</strong>
+            <small id="hbBmiSmall">--</small>
+          </div>
+          <div class="hb-ext-item">
+            <span class="hb-ext-lbl">水分 / 蛋白 / 無機鹽</span>
+            <strong id="hbWPM">--</strong>
+            <small id="hbMetaAgeSmall">--</small>
+          </div>
+        </div>
+
+        <!-- Body Composition Stacked Bar -->
+        <div class="comp-bar-wrap">
+          <div class="comp-track">
+            <div class="c-seg c-muscle" id="segBarMuscle" style="width:43%"></div>
+            <div class="c-seg c-lean" id="segBarLean" style="width:32%"></div>
+            <div class="c-seg c-fat" id="segBarFat" style="width:25%"></div>
+          </div>
+          <div class="comp-labels">
+            <span>骨骼肌 <strong id="lblBarMuscle">--</strong></span>
+            <span>其他瘦重 <strong id="lblBarLean">--</strong></span>
+            <span>體脂肪 <strong id="lblBarFat">--</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- InBody / HOWBODY Style Interactive Segmental Human Body Diagram -->
+      <section class="card inbody-seg-card">
+        <div class="card-head-split">
+          <div>
+            <h2 class="section-title">InBody / HOWBODY 節段人體分析</h2>
+            <p class="section-sub" id="segBodySub">五區肌肉與脂肪分佈對照圖</p>
+          </div>
+          <div class="seg-control" role="tablist" aria-label="節段分析模式">
+            <button type="button" class="seg-btn active" data-seg-mode="muscle">節段肌肉</button>
+            <button type="button" class="seg-btn" data-seg-mode="fat">節段脂肪</button>
+          </div>
+        </div>
+
+        <div class="inbody-body-stage">
+          <!-- Left Side Callouts -->
+          <div class="seg-col-side">
+            <div class="seg-callout" id="segCallLeftArm">
+              <span class="seg-c-lbl">左上肢</span>
+              <strong class="seg-c-val">--</strong>
+              <span class="seg-c-badge">--</span>
+            </div>
+            <div class="seg-callout" id="segCallLeftLeg">
+              <span class="seg-c-lbl">左下肢</span>
+              <strong class="seg-c-val">--</strong>
+              <span class="seg-c-badge">--</span>
+            </div>
+          </div>
+
+          <!-- Center Anatomical Human Silhouette + Trunk Overlay Pill -->
+          <div class="seg-center-figure">
+            <svg id="svgSegmentalBody" class="seg-body-svg" role="img" aria-label="五區節段人體成分分析圖"></svg>
+            <div class="seg-trunk-pill" id="segCallTrunk">
+              <span class="seg-c-lbl">軀幹</span>
+              <strong class="seg-c-val">--</strong>
+              <span class="seg-c-badge">--</span>
+            </div>
+          </div>
+
+          <!-- Right Side Callouts -->
+          <div class="seg-col-side">
+            <div class="seg-callout" id="segCallRightArm">
+              <span class="seg-c-lbl">右上肢</span>
+              <strong class="seg-c-val">--</strong>
+              <span class="seg-c-badge">--</span>
+            </div>
+            <div class="seg-callout" id="segCallRightLeg">
+              <span class="seg-c-lbl">右下肢</span>
+              <strong class="seg-c-val">--</strong>
+              <span class="seg-c-badge">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Symmetry & Actionable Insight Bar -->
+        <div class="seg-insight-bar" id="segInsightBar"></div>
+      </section>
+
+      <!-- Dual Progress Charts: Body Trend + E1RM Strength -->
+      <section class="card">
+        <div class="card-head-split">
+          <div>
+            <h2 class="section-title">體重與體成分趨勢</h2>
+            <p class="section-sub" id="bodyTrendSub">對照減脂目標曲線</p>
+          </div>
+          <div class="series-chips">
+            <button type="button" class="s-chip active" data-bseries="weight">體重 (kg)</button>
+            <button type="button" class="s-chip" data-bseries="smm">骨骼肌 (kg)</button>
+            <button type="button" class="s-chip" data-bseries="pbf">體脂率 (%)</button>
+            <button type="button" class="s-chip" data-bseries="mf">M:F 比例</button>
+            <button type="button" class="s-chip" data-bseries="visceral">內臟脂肪</button>
+            <button type="button" class="s-chip" data-bseries="bmr">BMR</button>
+            <button type="button" class="s-chip" data-bseries="score">評分</button>
+          </div>
+        </div>
+        <div class="svg-chart-box">
+          <svg id="bodyTrendSvg" class="chart-svg" viewBox="0 0 600 220" role="img" aria-label="體重趨勢折線圖"></svg>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head-split">
+          <div>
+            <h2 class="section-title">動作力量成長（E1RM）</h2>
+            <p class="section-sub">減脂期最關鍵指標：力量保得住＝肌肉保得住</p>
+          </div>
+          <select id="e1rmSelect" class="dark-select" aria-label="選擇訓練動作"></select>
+        </div>
+        <div class="svg-chart-box">
+          <svg id="e1rmSvg" class="chart-svg" viewBox="0 0 600 200" role="img" aria-label="單一動作 E1RM 力量趨勢圖"></svg>
+        </div>
+        <div id="e1rmSummaryRow" class="mini-kpi-3"></div>
+      </section>
+
+      <!-- TDEE Calculator -->
+      <section class="card">
+        <div class="card-head-split">
+          <div>
+            <h2 class="section-title">TDEE 減脂熱量參考</h2>
+            <p class="section-sub" id="tdeeSubText">按最新實測 BMR 推算</p>
+          </div>
+        </div>
+        <div class="tdee-pills" id="tdeeActivityPills">
+          <button type="button" class="t-pill" data-mult="1.2">久坐 ×1.2</button>
+          <button type="button" class="t-pill active" data-mult="1.375">輕度 ×1.38</button>
+          <button type="button" class="t-pill" data-mult="1.55">中度 ×1.55</button>
+          <button type="button" class="t-pill" data-mult="1.725">高度 ×1.73</button>
+        </div>
+        <div class="mini-kpi-3">
+          <div class="mini-kpi"><span id="tdeeCutLabel">減脂 (-500)</span><strong id="tdeeCutVal" class="coral-txt">--</strong><small>kcal</small></div>
+          <div class="mini-kpi"><span>維持 (TDEE)</span><strong id="tdeeMaintVal">--</strong><small>kcal</small></div>
+          <div class="mini-kpi"><span>增肌 (+300)</span><strong id="tdeeBulkVal" class="teal-txt">--</strong><small>kcal</small></div>
+        </div>
+        <div class="tdee-guidance-box" id="tdeeGuidanceBox">
+          <div class="tdee-guide-row">
+            <span>保肌蛋白質建議</span>
+            <strong id="tdeeProteinVal" class="teal-txt">--</strong>
+          </div>
+          <p class="tdee-floor-note" id="tdeeFloorNote">按最新 BMR 與去脂體重動態計算安全攝取底線。</p>
+        </div>
+      </section>
+
+      <!-- Body History List -->
+      <section class="card">
+        <div class="card-head-split">
+          <h2 class="section-title">歷史體測紀錄</h2>
+          <span class="section-sub" id="bodyHistoryCount">1 筆</span>
+        </div>
+        <div id="bodyHistoryList" class="body-history-list"></div>
+      </section>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- SCREEN 5: APPLE-STYLE USER PROFILE & CONTROLS       -->
+    <!-- =================================================== -->
+    <main id="tab-profile" class="screen" hidden>
+      <!-- Apple Profile Hero Card -->
+      <section class="card apple-profile-hero">
+        <div class="apple-avatar-ring" aria-hidden="true">
+          <div class="apple-avatar-inner">M</div>
+        </div>
+        <div class="apple-profile-meta">
+          <h2 class="apple-user-name">Marco</h2>
+          <p class="section-sub">男 · 170 cm · 28 歲 · 24/7 沙田第三分店</p>
+          <div class="apple-status-pills">
+            <span class="pill-badge teal" id="profGoalStatus">減脂保肌進行中</span>
+            <span class="pill-badge purple" id="profScoreBadge">HOWBODY 79 分</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Apple Fitness Style 3 Animated Activity Rings -->
+      <section class="card">
+        <div class="card-head-split">
+          <div>
+            <h2 class="section-title">個人健身圓環</h2>
+            <p class="section-sub">即時同步每週出勤、有效組數與減脂目標</p>
+          </div>
+        </div>
+        <div class="apple-rings-grid">
+          <div class="ring-tile">
+            <svg class="ring-svg" viewBox="0 0 88 88" aria-hidden="true">
+              <circle class="ring-bg" cx="44" cy="44" r="35" />
+              <circle class="ring-fg ring-navy" id="ringAttendFg" cx="44" cy="44" r="35" stroke-dasharray="219.9" stroke-dashoffset="219.9" />
+            </svg>
+            <div class="ring-center-val" id="ringAttendVal">0/4</div>
+            <span class="ring-lbl">本週出勤日</span>
+          </div>
+          <div class="ring-tile">
+            <svg class="ring-svg" viewBox="0 0 88 88" aria-hidden="true">
+              <circle class="ring-bg" cx="44" cy="44" r="35" />
+              <circle class="ring-fg ring-green" id="ringSetsFg" cx="44" cy="44" r="35" stroke-dasharray="219.9" stroke-dashoffset="219.9" />
+            </svg>
+            <div class="ring-center-val" id="ringSetsVal">0</div>
+            <span class="ring-lbl">本週組數 / 50</span>
+          </div>
+          <div class="ring-tile">
+            <svg class="ring-svg" viewBox="0 0 88 88" aria-hidden="true">
+              <circle class="ring-bg" cx="44" cy="44" r="35" />
+              <circle class="ring-fg ring-coral" id="ringCutFg" cx="44" cy="44" r="35" stroke-dasharray="219.9" stroke-dashoffset="219.9" />
+            </svg>
+            <div class="ring-center-val" id="ringCutVal">0%</div>
+            <span class="ring-lbl">減脂達成率</span>
+          </div>
+        </div>
+
+        <!-- Lifetime Milestones Strip -->
+        <div class="apple-milestones">
+          <div class="mile-box"><strong id="profTotalWorkouts">0</strong><span>累積訓練</span></div>
+          <div class="mile-box"><strong id="profTotalTons">0.0t</strong><span>總舉起重量</span></div>
+          <div class="mile-box"><strong id="profBestPR">--</strong><span>最高 E1RM</span></div>
+          <div class="mile-box"><strong id="profLatestWeight">--</strong><span>目前體重 kg</span></div>
+        </div>
+      </section>
+
+      <!-- Apple Tactile Spring Quick Actions -->
+      <section class="apple-quick-grid">
+        <button type="button" class="apple-action-btn primary-glow" id="btnProfQuickWorkout">
+          <span class="apple-btn-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </span>
+          <span class="apple-btn-text">
+            <strong>快速開練</strong>
+            <small>立即開啟記組頁</small>
+          </span>
+        </button>
+
+        <button type="button" class="apple-action-btn" id="btnProfQuickBody">
+          <span class="apple-btn-icon coral-bg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </span>
+          <span class="apple-btn-text">
+            <strong>記錄體測</strong>
+            <small>新增 HOWBODY 數據</small>
+          </span>
+        </button>
+      </section>
+
+      <!-- Apple iOS Inset Grouped Preferences -->
+      <section class="card apple-group-card">
+        <span class="apple-group-title">個人偏好與介面</span>
+        <div class="apple-group-list">
+          <div class="apple-row">
+            <div class="apple-row-left">
+              <span class="squircle sq-navy" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </span>
+              <div>
+                <div class="apple-row-title">黑夜模式</div>
+                <div class="apple-row-sub">關閉為白光 Navy Blue 主題</div>
+              </div>
+            </div>
+            <button type="button" id="appleDarkSwitch" class="apple-switch" role="switch" aria-checked="false" aria-label="切換黑夜模式">
+              <span class="apple-switch-knob"></span>
+            </button>
+          </div>
+
+          <div class="apple-row">
+            <div class="apple-row-left">
+              <span class="squircle sq-teal" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <div>
+                <div class="apple-row-title">預設組間休息</div>
+                <div class="apple-row-sub">勾選完成一組後自動倒數</div>
+              </div>
+            </div>
+            <div class="apple-seg" id="profRestSeg">
+              <button type="button" class="apple-seg-btn" data-prof-rest="60">60s</button>
+              <button type="button" class="apple-seg-btn active" data-prof-rest="90">90s</button>
+              <button type="button" class="apple-seg-btn" data-prof-rest="120">120s</button>
+            </div>
+          </div>
+
+          <button type="button" class="apple-row apple-row-btn" id="btnProfEditGoals">
+            <div class="apple-row-left">
+              <span class="squircle sq-coral" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+              </span>
+              <div>
+                <div class="apple-row-title">減脂與保肌目標</div>
+                <div class="apple-row-sub" id="profGoalDetailText">點此查看或更新個人目標</div>
+              </div>
+            </div>
+            <span class="apple-chevron">›</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Apple Inset Grouped Data & Backup -->
+      <section class="card apple-group-card">
+        <span class="apple-group-title">資料與備份</span>
+        <div class="apple-group-list">
+          <button type="button" class="apple-row apple-row-btn" id="btnProfDemo">
+            <div class="apple-row-left">
+              <span class="squircle sq-purple" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </span>
+              <div>
+                <div class="apple-row-title">載入富豪花園示範訓練</div>
+                <div class="apple-row-sub">4 節真實器械範例（防覆蓋保護）</div>
+              </div>
+            </div>
+            <span class="apple-chevron">›</span>
+          </button>
+
+          <button type="button" class="apple-row apple-row-btn" id="btnProfExportJson">
+            <div class="apple-row-left">
+              <span class="squircle sq-blue" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </span>
+              <div>
+                <div class="apple-row-title">備份完整資料（JSON）</div>
+                <div class="apple-row-sub">包含全部訓練、日曆 Remark 與體測</div>
+              </div>
+            </div>
+            <span class="apple-chevron">›</span>
+          </button>
+
+          <button type="button" class="apple-row apple-row-btn" id="btnProfExportCsv">
+            <div class="apple-row-left">
+              <span class="squircle sq-green" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
+              <div>
+                <div class="apple-row-title">匯出 HOWBODY 體測 CSV</div>
+                <div class="apple-row-sub">方便以 Excel / Numbers 檢視</div>
+              </div>
+            </div>
+            <span class="apple-chevron">›</span>
+          </button>
+
+          <button type="button" class="apple-row apple-row-btn" id="btnProfOpenSettings">
+            <div class="apple-row-left">
+              <span class="squircle sq-slate" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </span>
+              <div>
+                <div class="apple-row-title">還原備份 / 進階資料管理</div>
+                <div class="apple-row-sub">從 JSON 還原或清空訓練紀錄</div>
+              </div>
+            </div>
+            <span class="apple-chevron">›</span>
+          </button>
+
+          <button type="button" class="apple-row apple-row-btn" id="btnLockApp">
+            <div class="apple-row-left">
+              <span class="squircle sq-coral" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <div>
+                <div class="apple-row-title">立即鎖定 App</div>
+                <div class="apple-row-sub">清除此裝置自動登入，下次需輸入密碼</div>
+              </div>
+            </div>
+            <span class="apple-chevron">›</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed 5-Tab Native Apple Bottom Navigation Dock -->
+    <nav id="bottomNav" class="bottom-nav" role="tablist" aria-label="主導覽列">
+      <button type="button" class="bnav-btn active" data-tab="home" role="tab" aria-selected="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>總覽</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="workout" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 9v6"/><path d="M20 9v6"/><path d="M2 10.5v3"/><path d="M22 10.5v3"/><path d="M12 6.5v11"/></svg>
+        <span>訓練</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="history" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>日曆</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="body" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+        <span>體測</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="profile" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =================================================== -->
+  <!-- FULL-SCREEN FOCUS SHEET: ACTIVE WORKOUT (HEVY/STRONG)-->
+  <!-- =================================================== -->
+  <div id="activeWorkoutSheet" class="focus-sheet" hidden>
+    <div class="focus-sheet-inner">
+      <header class="focus-header">
+        <button type="button" id="btnMinimizeWorkout" class="icon-sm-btn" aria-label="縮細訓練頁">⌄</button>
+        <div class="focus-title-meta">
+          <span class="focus-elapsed" id="activeElapsedText">00:00</span>
+          <span class="focus-vol-live" id="activeLiveStats">0 組 · 0 kg</span>
+        </div>
+        <button type="button" id="btnFinishWorkout" class="btn btn-primary btn-sm">完成儲存</button>
+      </header>
+
+      <div class="focus-body">
+        <div id="activeWorkoutAlert" class="sheet-alert" hidden></div>
+        <div class="focus-meta-inputs">
+          <input type="text" id="activeTitleInput" class="title-ghost-input" placeholder="輸入訓練名稱（例：富豪花園下肢補強）" />
+          <div class="focus-date-remark">
+            <input type="date" id="activeDateInput" class="dark-input compact-date" />
+            <input type="text" id="activeRemarkInput" class="dark-input" placeholder="當日 Remark 備註..." />
+          </div>
+        </div>
+
+        <div id="activeExerciseList" class="active-ex-stack"></div>
+
+        <div class="focus-footer-actions">
+          <button type="button" id="btnAddExInWorkout" class="btn btn-outline full-width">+ 新增動作（富豪花園 / 800+ 開源庫）</button>
+          <button type="button" id="btnDiscardWorkout" class="btn btn-ghost text-danger full-width">放棄此次訓練</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Floating Rest Countdown Bar (stays visible even if workout is minimized) -->
+  <div id="restTimerBar" class="rest-bar" hidden>
+    <div class="rest-bar-left">
+      <span class="rest-label">組間休息</span>
+      <strong id="restCountdownVal" class="rest-time">01:30</strong>
+    </div>
+    <div class="rest-presets" id="restPresets">
+      <button type="button" class="rest-preset-btn" data-rest-preset="60">60s</button>
+      <button type="button" class="rest-preset-btn active" data-rest-preset="90">90s</button>
+      <button type="button" class="rest-preset-btn" data-rest-preset="120">120s</button>
+    </div>
+    <div class="rest-bar-actions">
+      <button type="button" class="btn btn-ghost btn-xs" id="btnRestMinus">-15s</button>
+      <button type="button" class="btn btn-ghost btn-xs" id="btnRestPlus">+15s</button>
+      <button type="button" class="btn btn-primary btn-xs" id="btnRestSkip">跳過</button>
+    </div>
+  </div>
+
+  <!-- =================================================== -->
+  <!-- BOTTOM SHEET: 24/7-STYLE EXERCISE PICKER + THUMBS   -->
+  <!-- =================================================== -->
+  <dialog id="exercisePickerSheet" class="sheet-dialog">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h3 id="pickerSheetTitle">選擇動作與器材</h3>
+        <button type="button" id="btnClosePicker" class="icon-sm-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="picker-top-controls">
+        <div id="pickerAlert" class="sheet-alert" hidden></div>
+        <div class="seg-control full-seg">
+          <button type="button" class="seg-btn active" data-picker-src="all">全部動作</button>
+          <button type="button" class="seg-btn" data-picker-src="shatin3">24/7 富豪花園</button>
+          <button type="button" class="seg-btn" data-picker-src="freedb">開源 887 動作</button>
+        </div>
+        <input type="search" id="pickerSearchInput" class="dark-input" placeholder="搜尋器械、品牌或動作名稱..." />
+        <div id="pickerFreeDbRow" class="freedb-strip" hidden>
+          <span id="freeDbStatusText">正在背景載入開源動作庫 (887)...</span>
+          <button type="button" id="btnLoadFreeDb" class="btn btn-primary btn-xs">重新載入</button>
+        </div>
+        <div id="pickerMuscleBanner" class="muscle-banner" hidden>
+          <span>篩選肌群：<strong id="pickerMuscleName"></strong></span>
+          <button type="button" id="btnClearPickerMuscle" class="btn btn-ghost btn-xs">顯示全部</button>
+        </div>
+      </div>
+
+      <div class="picker-247-grid">
+        <div class="picker-sidebar" id="pickerCatSidebar">
+          <button type="button" class="cat-tab active" data-cat="all">全部</button>
+          <button type="button" class="cat-tab" data-cat="chest">胸部</button>
+          <button type="button" class="cat-tab" data-cat="back">背部</button>
+          <button type="button" class="cat-tab" data-cat="legs">臀腿</button>
+          <button type="button" class="cat-tab" data-cat="shoulders">肩部</button>
+          <button type="button" class="cat-tab" data-cat="arms">手臂</button>
+          <button type="button" class="cat-tab" data-cat="core">核心</button>
+          <button type="button" class="cat-tab" data-cat="cardio">有氧</button>
+        </div>
+        <div class="gymie-main-pane">
+          <div class="equip-filter-row" id="pickerEquipPills">
+            <button type="button" class="eq-pill active" data-eq="all">全部</button>
+            <button type="button" class="eq-pill" data-eq="machine">機械</button>
+            <button type="button" class="eq-pill" data-eq="dumbbell">啞鈴</button>
+            <button type="button" class="eq-pill" data-eq="barbell">槓鈴</button>
+            <button type="button" class="eq-pill" data-eq="cable">Cable</button>
+            <button type="button" class="eq-pill" data-eq="bodyweight">徒手</button>
+            <button type="button" class="eq-pill" data-eq="other">其他</button>
+          </div>
+          <div id="pickerResultsList" class="visual-ex-grid picker-grid-scroll"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =================================================== -->
+  <!-- BOTTOM SHEET: MUSCLE DRILLDOWN (TAP ON BODY MAP)    -->
+  <!-- =================================================== -->
+  <dialog id="muscleDetailSheet" class="sheet-dialog">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <h3 id="mdTitle">肌群詳情</h3>
+          <p id="mdSubtitle" class="section-sub"></p>
+        </div>
+        <button type="button" id="btnCloseMuscleSheet" class="icon-sm-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="md-tip-box" id="mdHowbodyTip"></div>
+        <div class="section-head-row" style="margin-top:12px">
+          <span class="eyebrow">24/7 富豪花園對應器材</span>
+          <button type="button" id="btnMdOpenFullLib" class="btn btn-ghost btn-xs">睇全部開源動作 →</button>
+        </div>
+        <div id="mdMachineList" class="md-list"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =================================================== -->
+  <!-- SHEET: ADD HOWBODY / INBODY RECORD                  -->
+  <!-- =================================================== -->
+  <dialog id="bodyEntrySheet" class="sheet-dialog">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h3>新增 HOWBODY / InBody 體測</h3>
+        <button type="button" id="btnCloseBodySheet" class="icon-sm-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="bodyFormAlert" class="sheet-alert" hidden></div>
+        <div class="seg-control full-seg" style="margin-bottom:12px">
+          <button type="button" class="seg-btn active" data-bmode="manual">快速輸入</button>
+          <button type="button" class="seg-btn" data-bmode="photo">報告相片 OCR</button>
+          <button type="button" class="seg-btn" data-bmode="text">連結 / 文字</button>
+        </div>
+
+        <div id="bHelperPhoto" class="b-helper" hidden>
+          <label class="dropzone-dark">
+            <input type="file" id="photoInput" class="sr-only" accept="image/*" />
+            <span>點擊選擇 HOWBODY / InBody 相片（OCR 需連線）</span>
+          </label>
+          <div id="photoPreviewWrap" hidden>
+            <img id="photoPreviewImg" class="preview-img" alt="報告預覽" />
+            <div class="row-gap" style="margin-top:8px">
+              <button type="button" id="btnRunOCR" class="btn btn-primary btn-xs">OCR 試讀數字</button>
+              <button type="button" id="btnRemovePhoto" class="btn btn-ghost btn-xs">移除</button>
+            </div>
+            <p id="ocrStatus" class="section-sub"></p>
+          </div>
+        </div>
+
+        <div id="bHelperText" class="b-helper" hidden>
+          <input type="url" id="reportLinkInput" class="dark-input" placeholder="貼上報告連結 https://app.howbodyfit.com/..." style="margin-bottom:8px" />
+          <textarea id="rawTextInput" class="dark-input" rows="3" placeholder="或貼上報告文字自動擷取（體重、骨骼肌、體脂率、基礎代謝...）"></textarea>
+          <button type="button" id="btnParseBodyText" class="btn btn-outline btn-xs full-width" style="margin-top:6px">自動填入欄位</button>
+        </div>
+
+        <form id="bodyEntryForm" class="body-form" novalidate>
+          <div class="form-2col">
+            <label class="f-label">日期 *<input type="date" id="bfDate" class="dark-input" required /></label>
+            <label class="f-label">體重 (kg) *<input type="number" step="0.1" id="bfWeight" class="dark-input" placeholder="82.5" required /></label>
+          </div>
+          <div class="form-2col">
+            <label class="f-label">骨骼肌 (kg)<input type="number" step="0.1" id="bfSmm" class="dark-input" placeholder="36.0" /></label>
+            <label class="f-label">體脂率 (%)<input type="number" step="0.1" id="bfPbf" class="dark-input" placeholder="23.5" /></label>
+          </div>
+          <div class="form-3col">
+            <label class="f-label">體脂肪 (kg)<input type="number" step="0.1" id="bfBfm" class="dark-input" /></label>
+            <label class="f-label">內臟脂肪<input type="number" step="1" id="bfVisceral" class="dark-input" placeholder="6" /></label>
+            <label class="f-label">BMR<input type="number" step="1" id="bfBmr" class="dark-input" placeholder="1650" /></label>
+          </div>
+          <div class="form-3col">
+            <label class="f-label">綜合得分<input type="number" step="1" id="bfScore" class="dark-input" placeholder="80" /></label>
+            <label class="f-label">腰臀比<input type="number" step="0.01" id="bfWhr" class="dark-input" placeholder="0.88" /></label>
+            <label class="f-label">軀幹脂肪<input type="number" step="0.1" id="bfTrunkFat" class="dark-input" placeholder="8.0" /></label>
+          </div>
+          <details class="body-ext-details">
+            <summary>展開進階欄位（五區肌肉／五區脂肪／水分／代謝年齡）</summary>
+            <div class="body-ext-inner">
+              <div class="form-3col">
+                <label class="f-label">身體水分 (kg)<input type="number" step="0.1" id="bfWater" class="dark-input" placeholder="42.0" /></label>
+                <label class="f-label">蛋白質 (kg)<input type="number" step="0.1" id="bfProtein" class="dark-input" placeholder="11.5" /></label>
+                <label class="f-label">無機鹽 (kg)<input type="number" step="0.1" id="bfMinerals" class="dark-input" placeholder="4.0" /></label>
+              </div>
+              <div class="form-2col">
+                <label class="f-label">代謝年齡 (歲)<input type="number" step="1" id="bfMetaAge" class="dark-input" placeholder="28" /></label>
+                <label class="f-label">去脂體重 LBM (kg)<input type="number" step="0.1" id="bfLbm" class="dark-input" placeholder="58.0" /></label>
+              </div>
+              <span class="eyebrow">節段肌肉 (kg)</span>
+              <div class="form-3col">
+                <label class="f-label">左臂肌<input type="number" step="0.1" id="bfSegMLa" class="dark-input" placeholder="3.5" /></label>
+                <label class="f-label">右臂肌<input type="number" step="0.1" id="bfSegMRa" class="dark-input" placeholder="3.5" /></label>
+                <label class="f-label">軀幹肌<input type="number" step="0.1" id="bfSegMTr" class="dark-input" placeholder="26.0" /></label>
+              </div>
+              <div class="form-2col">
+                <label class="f-label">左腿肌<input type="number" step="0.1" id="bfSegMLl" class="dark-input" placeholder="9.0" /></label>
+                <label class="f-label">右腿肌<input type="number" step="0.1" id="bfSegMRl" class="dark-input" placeholder="9.0" /></label>
+              </div>
+              <span class="eyebrow">其餘節段脂肪 (kg)</span>
+              <div class="form-2col">
+                <label class="f-label">左臂脂<input type="number" step="0.1" id="bfSegFLa" class="dark-input" placeholder="0.9" /></label>
+                <label class="f-label">右臂脂<input type="number" step="0.1" id="bfSegFRa" class="dark-input" placeholder="0.9" /></label>
+              </div>
+              <div class="form-2col">
+                <label class="f-label">左腿脂<input type="number" step="0.1" id="bfSegFLl" class="dark-input" placeholder="2.2" /></label>
+                <label class="f-label">右腿脂<input type="number" step="0.1" id="bfSegFRl" class="dark-input" placeholder="2.2" /></label>
+              </div>
+            </div>
+          </details>
+          <label class="f-label">備註<input type="text" id="bfNote" class="dark-input" placeholder="例：晨量空腹" /></label>
+          <button type="submit" class="btn btn-primary full-width">儲存體測紀錄</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =================================================== -->
+  <!-- SHEET: SETTINGS & DATA MANAGEMENT                   -->
+  <!-- =================================================== -->
+  <dialog id="settingsSheet" class="sheet-dialog">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h3>設定與資料管理</h3>
+        <button type="button" id="btnCloseSettings" class="icon-sm-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="settingsAlert" class="sheet-alert" hidden></div>
+        <div class="settings-section">
+          <span class="eyebrow">減脂保肌目標</span>
+          <div class="form-3col" style="margin-top:8px">
+            <label class="f-label">目標體重<input type="number" step="0.1" id="setGoalWeight" class="dark-input" /></label>
+            <label class="f-label">保肌 SMM<input type="number" step="0.1" id="setGoalSmm" class="dark-input" /></label>
+            <label class="f-label">目標體脂%<input type="number" step="0.1" id="setGoalPbf" class="dark-input" /></label>
+          </div>
+          <button type="button" id="btnSaveGoals" class="btn btn-primary btn-sm full-width" style="margin-top:8px">更新目標</button>
+        </div>
+
+        <div class="settings-section">
+          <span class="eyebrow">示範與資料備份</span>
+          <div class="settings-actions">
+            <button type="button" id="btnSettingsDemo" class="btn btn-outline btn-sm full-width">載入 4 節富豪花園示範訓練</button>
+            <button type="button" id="btnExportJSON" class="btn btn-outline btn-sm full-width">匯出完整 JSON 備份</button>
+            <button type="button" id="btnExportCSV" class="btn btn-outline btn-sm full-width">匯出 HOWBODY 體測 CSV</button>
+            <label class="btn btn-outline btn-sm full-width file-btn">
+              <span>從 JSON 備份還原</span>
+              <input type="file" id="importFileInput" class="sr-only" accept=".json" />
+            </label>
+            <button type="button" id="btnResetWorkouts" class="btn btn-ghost btn-sm text-danger full-width">清空訓練紀錄（保留 HOWBODY 基線）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Exercise Info Detail Dialog (triggered by top-right 'i' button) -->
+  <dialog id="exerciseInfoDialog" class="sheet-dialog">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <h3 id="exInfoTitle">動作詳情</h3>
+          <p id="exInfoSub" class="section-sub"></p>
+        </div>
+        <button type="button" id="btnCloseExInfo" class="icon-sm-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="exInfoPhotos" class="ex-info-photos"></div>
+        <div id="exInfoTags" class="chip-wrap" style="margin:12px 0"></div>
+        <ol id="exInfoSteps" class="ex-info-steps"></ol>
+        <button type="button" id="btnExInfoStart" class="btn btn-primary full-width" style="margin-top:14px">+ 加入訓練</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Photo Viewer Dialog -->
+  <dialog id="photoViewDialog" class="sheet-dialog">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h3 id="photoViewTitle">體測報告相片</h3>
+        <button type="button" id="btnClosePhotoView" class="icon-sm-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="sheet-body">
+        <img id="photoViewImg" class="preview-img" style="max-height:70vh" alt="已儲存體測報告相片" />
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js?v=8"></script>
+  <script src="body-svg.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+</body>
+</html>
