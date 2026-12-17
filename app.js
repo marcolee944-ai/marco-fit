@@ -2713,7 +2713,9 @@
 
   function revealUnlockedApp(profile) {
     if (profile && typeof profile === 'object') state.userProfile = profile;
-    $('authLockOverlay').hidden = true;
+    const ov = $('authLockOverlay');
+    ov.hidden = true;
+    ov.style.display = 'none';
     $('appFrame').hidden = false;
     loadState();
     switchTab(state.tab);
@@ -2724,7 +2726,9 @@
     try { localStorage.removeItem(KEYS.auth); } catch { /* ignore */ }
     try { sessionStorage.removeItem(KEYS.auth); } catch { /* ignore */ }
     $('appFrame').hidden = true;
-    $('authLockOverlay').hidden = false;
+    const ov = $('authLockOverlay');
+    ov.style.display = '';
+    ov.hidden = false;
     $('authPassInput').value = '';
     $('authErrorMsg').hidden = true;
     $('authPassInput').focus();
@@ -2738,7 +2742,7 @@
 
     $('authLockForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const pw = $('authPassInput').value;
+      const pw = $('authPassInput').value.trim();
       const errEl = $('authErrorMsg');
       const btn = $('btnAuthUnlock');
       if (!pw) return;

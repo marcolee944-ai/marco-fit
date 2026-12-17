@@ -93,6 +93,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { font-size: 16px; -webkit-font-smoothing: antialiased; }
 [data-theme="dark"] { color-scheme: dark; }
 [data-theme="light"] { color-scheme: light; }
@@ -1180,6 +1181,7 @@ button, .file-btn { cursor: pointer; }
 .toast[hidden] { display: none; }
 
 /* Apple-Style AES-256-GCM Lock Screen Overlay */
+.auth-lock-overlay[hidden] { display: none !important; }
 .auth-lock-overlay {
   position: fixed; inset: 0; z-index: 300;
   display: grid; place-items: center; padding: 20px;
